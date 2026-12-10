@@ -2,7 +2,7 @@
 
 Import file:
 
-- `postman/BidaCSharp-Table-Payment.postman_collection.json`
+- `postman/BidaNode-API.postman_collection.json`
 
 Use:
 

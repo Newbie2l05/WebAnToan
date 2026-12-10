@@ -2,15 +2,13 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "🎱 BidaCSharp",
-      "type": "coreclr",
+      "name": "Billiard Club Pro (Node.js)",
+      "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/BidaCSharp/bin/Debug/net9.0/BidaCSharp.dll",
-      "args": [],
-      "cwd": "${workspaceFolder}/BidaCSharp",
-      "console": "integratedTerminal",
-      "stopAtEntry": false,
-      "preLaunchTask": "build"
+      "program": "${workspaceFolder}/BidaNode/server.js",
+      "cwd": "${workspaceFolder}/BidaNode",
+      "envFile": "${workspaceFolder}/BidaNode/.env",
+      "console": "integratedTerminal"
     }
   ]
 }

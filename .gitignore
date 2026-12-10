@@ -1,24 +1,16 @@
-# Visual Studio
-.vs/
-*.user
-*.suo
-
-# Build artifacts
-bin/
-obj/
-_buildcheck/
-
-# Node.js
+# Dependencies
 node_modules/
-npm-debug.log
 
-# Database
-.mysql-runtime/
+# Environment variables
+.env
+BidaNode/.env
 
-# Environment files
-appsettings.Development.json
-*.env
+# Security runtime files (SSL private key, DB backups, logs)
+BidaNode/certs/
+BidaNode/backups/
+BidaNode/logs/
 
-# Others
+# Logs & OS files
+*.log
 .DS_Store
-BaoCaoWebNangCao.pdf
+Thumbs.db

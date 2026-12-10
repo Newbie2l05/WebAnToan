@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Cài đặt - Billiard Club</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/style.css?v=20260418-stable-1" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="/assets/css/modern-theme.css?v=20261208-2" rel="stylesheet">
+    <style>
+        #settingsSecurity { color: #f1f5f9 !important; }
+        #settingsSecurity h6, #settingsSecurity strong, #settingsSecurity label, #settingsSecurity th, #settingsSecurity td { color: #f1f5f9 !important; }
+        #settingsSecurity p, #settingsSecurity small, #settingsSecurity .text-muted, #settingsSecurity [style*="--text-muted"], #settingsSecurity [style*="--text-secondary"] { color: #cbd5e1 !important; }
+        #settingsSecurity code { color: #7dd3fc !important; background: rgba(15, 23, 42, 0.85); padding: 2px 6px; border-radius: 4px; }
+        #settingsSecurity .nav-pills .nav-link { color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); }
+        #settingsSecurity .nav-pills .nav-link:hover { background: rgba(59, 130, 246, 0.2); color: #ffffff; }
+        #settingsSecurity .nav-pills .nav-link.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+        #settingsSecurity .form-control, #settingsSecurity .form-select { background: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+        #settingsSecurity .form-control::placeholder { color: #94a3b8 !important; }
+    </style>
+</head>
+<body>
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div>
+                <h2><i class="bi bi-gear me-2"></i>Cài đặt</h2>
+                <span class="breadcrumb">Chọn từng nhóm cài đặt để mở rộng hoặc thu gọn theo nhu cầu</span>
+            </div>
+        </div>
+
+        <div class="accordion" id="settingsAccordion">
+            <div class="accordion-item card-dark mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#settingsClub" aria-expanded="true">
+                        <i class="bi bi-shop me-2"></i>Thông tin CLB
+                    </button>
+                </h2>
+                <div id="settingsClub" class="accordion-collapse collapse show" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div class="row g-4">
+                            <div class="col-lg-8">
+                                <div class="mb-3">
+                                    <label class="form-label">Tên CLB</label>
+                                    <input type="text" class="form-control" id="clubName">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Địa chỉ</label>
+                                    <input type="text" class="form-control" id="clubAddress">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Số điện thoại</label>
+                                    <input type="text" class="form-control" id="clubPhone">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Footer hóa đơn</label>
+                                    <input type="text" class="form-control" id="invoiceFooter">
+                                </div>
+                                <button class="btn btn-gradient-success" onclick="saveSettings()">
+                                    <i class="bi bi-check-circle me-1"></i>Lưu cài đặt
+                                </button>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="p-3 rounded" style="background:var(--bg-input);border:1px solid var(--border-color)">
+                                    <div style="font-weight:700;margin-bottom:6px">Gợi ý</div>
+                                    <div style="color:var(--text-secondary);font-size:13px;line-height:1.6">
+                                        Đây là thông tin hiển thị trên sidebar, hóa đơn và các màn hình vận hành.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsBank">
+                        <i class="bi bi-qr-code me-2"></i>Ngân hàng và QR thanh toán
+                    </button>
+                </h2>
+                <div id="settingsBank" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div class="row g-4">
+                            <div class="col-lg-7">
+                                <div class="mb-3">
+                                    <label class="form-label">Mã ngân hàng (VietQR)</label>
+                                    <select class="form-select" id="bankId">
+                                        <option value="970422">MB Bank (970422)</option>
+                                        <option value="970415">VietinBank (970415)</option>
+                                        <option value="970436">Vietcombank (970436)</option>
+                                        <option value="970418">BIDV (970418)</option>
+                                        <option value="970405">Agribank (970405)</option>
+                                        <option value="970407">Techcombank (970407)</option>
+                                        <option value="970416">ACB (970416)</option>
+                                        <option value="970432">VPBank (970432)</option>
+                                        <option value="970423">TPBank (970423)</option>
+                                        <option value="970403">Sacombank (970403)</option>
+                                        <option value="970448">OCB (970448)</option>
+                                        <option value="970431">Eximbank (970431)</option>
+                                        <option value="970426">MSB (970426)</option>
+                                        <option value="970441">VIB (970441)</option>
+                                        <option value="970443">SHB (970443)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Số tài khoản</label>
+                                    <input type="text" class="form-control" id="bankAccount" placeholder="0123456789">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Tên chủ tài khoản</label>
+                                    <input type="text" class="form-control" id="bankName" placeholder="NGUYEN VAN A">
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-gradient-primary" onclick="previewQR()">
+                                        <i class="bi bi-eye me-1"></i>Xem thử QR
+                                    </button>
+                                    <button class="btn btn-gradient-success" onclick="saveBankSettings()">
+                                        <i class="bi bi-check-circle me-1"></i>Lưu ngân hàng
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="p-3 rounded fade-in" id="qrPreview" style="text-align:center;background:var(--bg-input);border:1px solid var(--border-color)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsCombo">
+                        <i class="bi bi-stars me-2"></i>Cấu hình combo
+                    </button>
+                </h2>
+                <div id="settingsCombo" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div id="comboSettingsList" class="row g-3"></div>
+                        <div class="mt-3 d-flex gap-2">
+                            <button class="btn btn-gradient-primary" onclick="addComboSetting()">
+                                <i class="bi bi-plus-circle me-1"></i>Thêm combo
+                            </button>
+                            <button class="btn btn-gradient-success" onclick="saveComboSettings()">
+                                <i class="bi bi-check-circle me-1"></i>Lưu combo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsPricing">
+                        <i class="bi bi-clock-history me-2"></i>Khung giờ tính tiền
+                    </button>
+                </h2>
+                <div id="settingsPricing" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="pricingEnabled">
+                            <label class="form-check-label" for="pricingEnabled">Bật tính tiền theo khung giờ</label>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Giờ vận hành/ngày</label>
+                            <input type="number" class="form-control" id="operatingHoursPerDay" min="1" max="24" value="12">
+                            <small style="color:var(--text-muted)">Dùng để tính hiệu suất bàn trong báo cáo.</small>
+                        </div>
+                        <div id="pricingSettingsList" class="row g-3"></div>
+                        <div class="mt-3 d-flex gap-2">
+                            <button class="btn btn-gradient-primary" onclick="addPricingSlot()">
+                                <i class="bi bi-plus-circle me-1"></i>Thêm khung giờ
+                            </button>
+                            <button class="btn btn-gradient-success" onclick="savePricingSettings()">
+                                <i class="bi bi-check-circle me-1"></i>Lưu khung giờ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsTables">
+                        <i class="bi bi-columns-gap me-2"></i>Quản lý bàn
+                    </button>
+                </h2>
+                <div id="settingsTables" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <a class="btn btn-sm btn-outline-secondary" href="/sample-data/tables-import-template.csv" download>
+                                <i class="bi bi-download me-1"></i>Tải file CSV mẫu
+                            </a>
+                            <div class="d-flex gap-2">
+                                <input type="file" id="tableCsvFileInput" accept=".csv" hidden>
+                                <button class="btn btn-sm btn-outline-primary" onclick="promptImportTablesCsv()">
+                                    <i class="bi bi-upload me-1"></i>Import CSV
+                                </button>
+                                <button class="btn btn-sm btn-gradient-primary" onclick="showAddTableModal()">
+                                <i class="bi bi-plus me-1"></i>Thêm bàn
+                                </button>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="table table-dark-custom mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Tên bàn</th>
+                                        <th>Loại</th>
+                                        <th>Giá/giờ</th>
+                                        <th>Combo</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablesManageList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark mb-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsStaffUsers">
+                        <i class="bi bi-person-badge me-2"></i>Tài khoản nhân viên
+                    </button>
+                </h2>
+                <div id="settingsStaffUsers" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div style="color:var(--text-secondary);font-size:13px">Quản lý chỉ có một tài khoản duy nhất. Mục này dùng để tạo và quản lý tài khoản nhân viên.</div>
+                            <button class="btn btn-sm btn-gradient-primary" onclick="showAddStaffUserModal()">
+                                <i class="bi bi-person-plus me-1"></i>Tạo nhân viên
+                            </button>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="table table-dark-custom mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nhân viên</th>
+                                        <th>Tên đăng nhập</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffUsersList">
+                                    <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Đang tải tài khoản nhân viên...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsInventory">
+                        <i class="bi bi-box-seam me-2"></i>Quản lý kho
+                    </button>
+                </h2>
+                <div id="settingsInventory" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <div class="d-flex justify-content-end mb-3">
+                            <button class="btn btn-sm btn-gradient-primary" onclick="showAddInventoryModal()">
+                                <i class="bi bi-plus me-1"></i>Thêm nguyên liệu
+                            </button>
+                        </div>
+                        <div style="overflow-x:auto">
+                            <table class="table table-dark-custom mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Tên hàng</th>
+                                        <th>Tồn</th>
+                                        <th>Tối thiểu</th>
+                                        <th>Đơn vị</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryManageList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-dark mt-3">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#settingsSecurity">
+                        <i class="bi bi-shield-lock me-2 text-success"></i>An ninh &amp; Giám sát Hệ thống
+                    </button>
+                </h2>
+                <div id="settingsSecurity" class="accordion-collapse collapse" data-bs-parent="#settingsAccordion">
+                    <div class="accordion-body">
+                        <ul class="nav nav-pills mb-3 gap-2 flex-wrap" id="securitySubTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#secTabAuditScore" type="button"><i class="bi bi-speedometer2 me-1"></i>Tổng quan &amp; Kiểm tra CVE</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#secTabWaf" type="button"><i class="bi bi-shield-exclamation me-1"></i>WAF, IDS/IPS &amp; DDoS</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#secTabAdmin" type="button"><i class="bi bi-key me-1"></i>2FA, Mật khẩu &amp; Quyền</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#secTabAudit" type="button"><i class="bi bi-journal-text me-1"></i>Audit Log</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#secTabBackup" type="button"><i class="bi bi-database-check me-1"></i>Sao lưu &amp; Phục hồi</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#secTabPolicy" type="button"><i class="bi bi-exclamation-octagon me-1"></i>Chính sách &amp; Quản lý Sự cố</button></li>
+                        </ul>
+                        <div class="tab-content">
+                            <!-- TAB 1: ĐÁNH GIÁ 10/10 & QUÉT LỖ HỔNG THƯ VIỆN -->
+                            <div class="tab-pane fade show active" id="secTabAuditScore">
+                                <div class="p-3 rounded mb-3" style="background:var(--bg-input);border:1px solid var(--border-color)">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                        <strong><i class="bi bi-patch-check me-1 text-success"></i>Mức độ An toàn Hệ thống</strong>
+                                        <span id="secAuditScoreText" class="fw-bold">Đang đánh giá...</span>
+                                    </div>
+                                    <div class="progress" style="height:10px"><div id="secAuditProgressBar" class="progress-bar bg-success" style="width:0%"></div></div>
+                                </div>
+                                <div style="overflow-x:auto" class="mb-4">
+                                    <table class="table table-dark-custom mb-0"><thead><tr><th>Hạng mục An ninh</th><th>Trạng thái</th><th>Chi tiết kiểm tra tự động</th></tr></thead><tbody id="secSelfAuditBody"><tr><td colspan="3" class="text-center" style="color:var(--text-muted)">Đang tải...</td></tr></tbody></table>
+                                </div>
+                                <div class="p-3 rounded" style="background:var(--bg-input);border:1px solid var(--border-color)">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                                        <h6 class="mb-0"><i class="bi bi-box2-heart me-1"></i>Cập nhật Ứng dụng &amp; Quét lỗ hổng thư viện (npm audit / CVE)</h6>
+                                        <button id="btnRunDepAudit" class="btn btn-sm btn-gradient-primary" onclick="secRunDepAudit()"><i class="bi bi-search me-1"></i>Quét lỗ hổng thư viện (npm audit)</button>
+                                    </div>
+                                    <div id="secDepAuditResult"><div style="font-size:13px;color:var(--text-muted)">Bấm nút trên để quét phiên bản và lỗ hổng CVE các gói phụ thuộc.</div></div>
+                                </div>
+                            </div>
+                            <!-- TAB 2: WAF, IDS/IPS & DDOS -->
+                            <div class="tab-pane fade" id="secTabWaf">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-3"><div class="p-3 rounded" style="background:var(--bg-input);border:1px solid var(--border-color)"><div style="font-size:12px;color:var(--text-muted)">Chế độ bảo vệ</div><div class="mt-1"><span id="secModeBadge" class="badge bg-success">IPS</span></div><div class="mt-2 d-flex gap-1"><button id="btnModeIDS" class="btn btn-sm btn-outline-warning" onclick="secSetWafMode('IDS')">IDS</button><button id="btnModeIPS" class="btn btn-sm btn-success" onclick="secSetWafMode('IPS')">IPS</button></div></div></div>
+                                    <div class="col-md-3"><div class="p-3 rounded" style="background:var(--bg-input);border:1px solid var(--border-color)"><div style="font-size:12px;color:var(--text-muted)">Đã chặn (IPS - 7 ngày)</div><div class="fs-4 fw-bold text-danger" id="secStatBlocked">0</div></div></div>
+                                    <div class="col-md-3"><div class="p-3 rounded" style="background:var(--bg-input);border:1px solid var(--border-color)"><div style="font-size:12px;color:var(--text-muted)">Cảnh báo (IDS - 7 ngày)</div><div class="fs-4 fw-bold text-warning" id="secStatAlerts">0</div></div></div>
+                                    <div class="col-md-3"><div class="p-3 rounded" style="background:var(--bg-input);border:1px solid var(--border-color)"><div style="font-size:12px;color:var(--text-muted)">Giao thức / IP của bạn</div><div class="fw-bold" id="secStatHttps">HTTPS</div><small style="color:var(--text-muted)">IP: <code id="secStatClientIp">127.0.0.1</code></small></div></div>
+                                </div>
+                                <div class="p-3 rounded mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:var(--bg-input);border:1px solid var(--border-color)">
+                                    <div class="d-flex gap-2 flex-wrap align-items-center">
+                                        <input type="text" class="form-control form-control-sm" id="secLogSearchInput" placeholder="Lọc theo IP, đường dẫn, payload..." style="width:230px" oninput="secFilterLogs()">
+                                        <select class="form-select form-select-sm" id="secLogTypeFilter" style="width:170px" onchange="secFilterLogs()">
+                                            <option value="">Tất cả loại sự kiện</option>
+                                            <option value="SQL_INJECTION">SQL Injection</option>
+                                            <option value="XSS">XSS</option>
+                                            <option value="SENSITIVE_FILE_SCAN">Quét file nhạy cảm</option>
+                                            <option value="BRUTE_FORCE">Brute Force</option>
+                                            <option value="DDOS_FLOOD">DDoS Flood</option>
+                                            <option value="DDOS_CONNLIMIT">Giới hạn kết nối</option>
+                                            <option value="RATE_LIMIT_LOGIN">Rate Limit Login</option>
+                                        </select>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-sm btn-outline-info" onclick="secViewRawLog('access')"><i class="bi bi-file-text me-1"></i>access.log</button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="secViewRawLog('security')"><i class="bi bi-file-earmark-code me-1"></i>security.log</button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="secExportLogsCsv()"><i class="bi bi-download me-1"></i>Xuất CSV</button>
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="loadSecurityOverview()" title="Làm mới"><i class="bi bi-arrow-clockwise"></i></button>
+                                    </div>
+                                </div>
+                                <pre id="secRawLogPreview" class="d-none p-2 rounded mb-3" style="background:#0d1117;color:#7ee787;font-size:11px;max-height:160px;overflow:auto;border:1px solid var(--border-color)"></pre>
+                                <h6 class="mb-2"><i class="bi bi-activity me-1"></i>Nhật ký tấn công &amp; Cảnh báo Realtime</h6>
+                                <div style="overflow-x:auto;max-height:260px" class="mb-4"><table class="table table-dark-custom mb-0"><thead><tr><th>Thời gian</th><th>IP nguồn</th><th>Loại tấn công</th><th>Đường dẫn</th><th>Payload phát hiện</th><th>Hành động</th></tr></thead><tbody id="secLogsTableBody"><tr><td colspan="6" class="text-center" style="color:var(--text-muted)">Đang tải...</td></tr></tbody></table></div>
+                                <h6 class="mb-2"><i class="bi bi-slash-circle me-1"></i>Danh sách IP bị chặn (Firewall / IPS Blacklist)</h6>
+                                <div class="row g-2 mb-3"><div class="col-md-3"><input type="text" class="form-control form-control-sm" id="secBlockIpInput" placeholder="VD: 192.168.1.100"></div><div class="col-md-4"><input type="text" class="form-control form-control-sm" id="secBlockReasonInput" placeholder="Lý do chặn..."></div><div class="col-md-2"><input type="number" class="form-control form-control-sm" id="secBlockDurationInput" placeholder="Phút (0=vĩnh viễn)" value="15"></div><div class="col-md-3"><button class="btn btn-sm btn-danger w-100" onclick="secBlockIpManual()"><i class="bi bi-ban me-1"></i>Chặn IP này</button></div></div>
+                                <div style="overflow-x:auto"><table class="table table-dark-custom mb-0"><thead><tr><th>Địa chỉ IP</th><th>Lý do</th><th>Người/Hệ thống chặn</th><th>Hết hạn</th><th>Thao tác</th></tr></thead><tbody id="secBlockedIpsBody"><tr><td colspan="5" class="text-center" style="color:var(--text-muted)">Chưa có IP nào bị chặn.</td></tr></tbody></table></div>
+                            </div>
+                            <!-- TAB 3: 2FA, MẬT KHẨU 90 NGÀY & RÀ SOÁT QUYỀN -->
+                            <div class="tab-pane fade" id="secTabAdmin">
+                                <div class="row g-4 mb-4">
+                                    <div class="col-lg-6"><div class="p-3 rounded h-100" style="background:var(--bg-input);border:1px solid var(--border-color)"><div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0"><i class="bi bi-phone-vibrate me-1"></i>Xác thực 2 lớp (2FA - Google Authenticator)</h6><span id="sec2faStatusBadge" class="badge bg-secondary">Đang TẮT</span></div><div id="sec2faEnableSection"><p style="font-size:13px;color:var(--text-secondary)">Bảo vệ tài khoản Admin bằng mã TOTP 6 chữ số thay đổi mỗi 30 giây (RFC 6238).</p><button class="btn btn-sm btn-gradient-primary mb-3" onclick="secSetup2FA()"><i class="bi bi-qr-code me-1"></i>Tạo mã QR 2FA</button><div id="sec2faQrBox" class="d-none"><div class="p-2 bg-white rounded d-inline-block mb-2" id="sec2faQrCanvas"></div><div style="font-size:12px;color:var(--text-muted)" class="mb-2">Khóa bí mật thủ công: <code id="sec2faSecretKey"></code></div><div class="input-group input-group-sm" style="max-width:300px"><input type="text" class="form-control" id="sec2faVerifyCode" placeholder="Nhập mã 6 số" maxlength="6"><button class="btn btn-success" onclick="secEnable2FA()">Kích hoạt</button></div></div></div><div id="sec2faDisableSection" class="d-none"><p class="text-success" style="font-size:13px"><i class="bi bi-check-circle me-1"></i>Tài khoản Admin đang được bảo vệ bởi 2FA.</p><div class="input-group input-group-sm" style="max-width:320px"><input type="password" class="form-control" id="sec2faDisablePwd" placeholder="Nhập mật khẩu để tắt 2FA"><button class="btn btn-outline-danger" onclick="secDisable2FA()">Tắt 2FA</button></div></div></div></div>
+                                    <div class="col-lg-6"><div class="p-3 rounded h-100" style="background:var(--bg-input);border:1px solid var(--border-color)"><h6 class="mb-2"><i class="bi bi-key-fill me-1"></i>Đổi mật khẩu Admin (Mạnh &ge;12 ký tự / Chu kỳ 90 ngày)</h6><div style="font-size:12px;color:var(--text-muted)" class="mb-3">Chữ hoa, thường, số, ký tự đặc biệt; không trùng 5 mật khẩu gần nhất.<br>Cập nhật gần nhất: <span id="secPwdUpdatedAt">-</span></div><div class="mb-2"><label class="form-label" style="font-size:13px">Mật khẩu hiện tại</label><input type="password" class="form-control form-control-sm" id="secCurrentPwd"></div><div class="mb-3"><label class="form-label" style="font-size:13px">Mật khẩu mới (VD: Admin@Bida2026!)</label><input type="password" class="form-control form-control-sm" id="secNewPwd"></div><div class="d-flex gap-2 flex-wrap"><button class="btn btn-sm btn-gradient-success" onclick="secChangeAdminPassword()"><i class="bi bi-shield-check me-1"></i>Cập nhật mật khẩu mạnh</button><button class="btn btn-sm btn-outline-warning" onclick="secRevokeAllSessions()"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất mọi thiết bị khác</button></div></div></div>
+                                </div>
+                                <h6 class="mb-2"><i class="bi bi-people-fill me-1"></i>Rà soát Quyền truy cập định kỳ (Access Review - Least Privilege)</h6>
+                                <div style="overflow-x:auto"><table class="table table-dark-custom mb-0"><thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th>2FA</th><th>Đăng nhập cuối / IP</th><th>Chu kỳ MK (90d)</th><th>Rà soát</th></tr></thead><tbody id="secAccessReviewBody"><tr><td colspan="7" class="text-center" style="color:var(--text-muted)">Đang tải...</td></tr></tbody></table></div>
+                            </div>
+                            <!-- TAB 4: AUDIT LOG -->
+                            <div class="tab-pane fade" id="secTabAudit">
+                                <div class="d-flex justify-content-between align-items-center mb-2"><span style="font-size:13px;color:var(--text-secondary)">Ghi nhận chi tiết mọi hoạt động đăng nhập, thay đổi quyền, sửa/xóa dữ liệu, cấu hình bảo mật và sao lưu.</span><button class="btn btn-sm btn-outline-secondary" onclick="loadSecurityOverview()"><i class="bi bi-arrow-clockwise me-1"></i>Làm mới</button></div>
+                                <div style="overflow-x:auto;max-height:360px"><table class="table table-dark-custom mb-0"><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th><th>Đối tượng</th><th>IP</th><th>Chi tiết</th></tr></thead><tbody id="secAuditLogsBody"><tr><td colspan="6" class="text-center" style="color:var(--text-muted)">Đang tải...</td></tr></tbody></table></div>
+                            </div>
+                            <!-- TAB 5: BACKUP & AUTO-BACKUP -->
+                            <div class="tab-pane fade" id="secTabBackup">
+                                <div class="p-3 rounded mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:var(--bg-input);border:1px solid var(--border-color)">
+                                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                                        <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" id="secAutoBackupEnabled"><label class="form-check-label" for="secAutoBackupEnabled" style="font-size:13px">Sao lưu tự động định kỳ</label></div>
+                                        <div class="d-flex align-items-center gap-1"><span style="font-size:12px;color:var(--text-muted)">Mỗi</span><input type="number" class="form-control form-control-sm" id="secAutoBackupHours" value="24" min="1" max="720" style="width:75px"><span style="font-size:12px;color:var(--text-muted)">giờ</span></div>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="secSaveAutoBackup()">Lưu lịch</button>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-sm btn-outline-info" onclick="secVerifyAllBackups()"><i class="bi bi-shield-check me-1"></i>Kiểm tra toàn vẹn SHA-256</button>
+                                        <button class="btn btn-sm btn-gradient-success" onclick="secCreateBackup()"><i class="bi bi-cloud-arrow-up me-1"></i>Tạo bản sao lưu ngay</button>
+                                    </div>
+                                </div>
+                                <div style="overflow-x:auto"><table class="table table-dark-custom mb-0"><thead><tr><th>Tên file sao lưu</th><th>Thời gian tạo</th><th>Quy mô</th><th>Dung lượng</th><th>Toàn vẹn (SHA-256)</th><th>Thao tác</th></tr></thead><tbody id="secBackupsBody"><tr><td colspan="6" class="text-center" style="color:var(--text-muted)">Đang tải...</td></tr></tbody></table></div>
+                            </div>
+                            <!-- TAB 6: CHÍNH SÁCH & BÁO CÁO SỰ CỐ 6 BƯỚC -->
+                            <div class="tab-pane fade" id="secTabPolicy">
+                                <div class="p-3 rounded mb-3" style="background:var(--bg-input);border:1px solid var(--border-color);font-size:13px">
+                                    <h6 class="mb-2"><i class="bi bi-file-earmark-lock me-1 text-info"></i>Chính sách Bảo mật &amp; Quy trình Ứng phó Sự cố</h6>
+                                    <div style="color:var(--text-secondary)">1. Phát hiện ban đầu &rarr; 2. Đánh giá tác động &rarr; 3. Cách ly hệ thống (IPS/Khóa tài khoản) &rarr; 4. Thu thập bằng chứng (Log) &rarr; 5. Khôi phục từ Backup sạch (SHA-256) &rarr; 6. Báo cáo &amp; Rút kinh nghiệm.</div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="secIncTitle" placeholder="Tiêu đề sự cố (VD: Nghi ngờ Brute-Force từ IP lạ)"></div>
+                                    <div class="col-md-2"><select class="form-select form-select-sm" id="secIncSeverity"><option value="LOW">Thấp (LOW)</option><option value="MEDIUM" selected>Trung bình</option><option value="HIGH">Cao (HIGH)</option><option value="CRITICAL">Nghiêm trọng</option></select></div>
+                                    <div class="col-md-4"><input type="text" class="form-control form-control-sm" id="secIncDesc" placeholder="Mô tả dấu hiệu, phạm vi ảnh hưởng..."></div>
+                                    <div class="col-md-2"><button class="btn btn-sm btn-warning w-100" onclick="secCreateIncident()"><i class="bi bi-plus-circle me-1"></i>Báo cáo sự cố</button></div>
+                                </div>
+                                <div style="overflow-x:auto"><table class="table table-dark-custom mb-0"><thead><tr><th>ID</th><th>Sự cố</th><th>Mức độ</th><th>Người báo cáo</th><th>Trạng thái xử lý</th><th>Ghi chú</th></tr></thead><tbody id="secIncidentsBody"><tr><td colspan="6" class="text-center" style="color:var(--text-muted)">Chưa có sự cố nào.</td></tr></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addTableModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tableModalTitle">Thêm bàn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editTableId">
+                    <div class="mb-3">
+                        <label class="form-label">Tên bàn</label>
+                        <input type="text" class="form-control" id="tableName" placeholder="VD: Bàn 9">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Loại bàn</label>
+                        <select class="form-select" id="tableType">
+                            <option value="standard">Standard</option>
+                            <option value="vip">VIP</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Giá/giờ (VNĐ)</label>
+                        <input type="number" class="form-control" id="tablePrice" placeholder="60000" value="60000">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-gradient-success" onclick="saveTable()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="inventoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="inventoryModalTitle">Thêm nguyên liệu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editInventoryId">
+                    <div class="mb-3">
+                        <label class="form-label">Tên nguyên liệu</label>
+                        <input type="text" class="form-control" id="inventoryName" placeholder="VD: Coca lon">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tồn đầu</label>
+                            <input type="number" class="form-control" id="inventoryStock" value="0" min="0" step="0.01">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mức tối thiểu</label>
+                            <input type="number" class="form-control" id="inventoryMinStock" value="0" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <label class="form-label">Đơn vị</label>
+                        <input type="text" class="form-control" id="inventoryUnit" placeholder="lon, chai, phần..." value="đơn vị">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-gradient-success" onclick="saveInventoryItem()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="staffUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staffUserModalTitle">Tạo tài khoản nhân viên</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editStaffUserId">
+                    <div class="mb-3">
+                        <label class="form-label">Họ tên nhân viên</label>
+                        <input type="text" class="form-control" id="staffFullName" placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-control" id="staffUsername" placeholder="nhanvien01">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="staffPassword" placeholder="Để trống nếu không đổi khi đang sửa">
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="staffActive" checked>
+                        <label class="form-check-label" for="staffActive">Cho phép đăng nhập</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-gradient-success" onclick="saveStaffUser()">Lưu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/lib/qrcodejs/qrcode.min.js"></script>
+    <script src="/js/common.js?v=20260525-admin-2"></script>
+    <script src="/js/settings.js?v=20260525-admin-2"></script>
+    <script src="/js/security-settings.js?v=20261209-prod-1"></script>
+    <script src="/js/chatbot.js?v=20260418-stable-1"></script>
+</body>
+</html>

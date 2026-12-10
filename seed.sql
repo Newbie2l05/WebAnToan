@@ -102,3 +102,34 @@ INSERT INTO menu_item_inventory (menu_item_id, inventory_item_id, quantity_requi
 (20, 20, 1),
 (21, 21, 1),
 (22, 22, 1);
+
+-- Sample billiard tables (chi them neu bang tables dang trong)
+INSERT INTO `tables` (name, type, price_per_hour, status, position_order, active)
+SELECT * FROM (
+    SELECT 'Bàn 01' AS name, 'standard' AS type, 60000 AS price_per_hour, 'available' AS status, 1 AS position_order, 1 AS active
+    UNION ALL SELECT 'Bàn 02', 'standard', 60000, 'available', 2, 1
+    UNION ALL SELECT 'Bàn 03', 'standard', 60000, 'available', 3, 1
+    UNION ALL SELECT 'Bàn 04', 'standard', 60000, 'available', 4, 1
+    UNION ALL SELECT 'Bàn 05', 'standard', 60000, 'available', 5, 1
+    UNION ALL SELECT 'Bàn 06', 'standard', 60000, 'available', 6, 1
+    UNION ALL SELECT 'Bàn 07', 'standard', 60000, 'available', 7, 1
+    UNION ALL SELECT 'Bàn 08', 'standard', 60000, 'available', 8, 1
+    UNION ALL SELECT 'Bàn 09', 'standard', 60000, 'available', 9, 1
+    UNION ALL SELECT 'Bàn 10', 'standard', 60000, 'available', 10, 1
+    UNION ALL SELECT 'Bàn 11', 'standard', 70000, 'available', 11, 1
+    UNION ALL SELECT 'Bàn 12', 'standard', 70000, 'available', 12, 1
+    UNION ALL SELECT 'Bàn VIP 01', 'vip', 90000, 'available', 13, 1
+    UNION ALL SELECT 'Bàn VIP 02', 'vip', 90000, 'available', 14, 1
+    UNION ALL SELECT 'Bàn VIP 03', 'vip', 90000, 'available', 15, 1
+    UNION ALL SELECT 'Bàn VIP 04', 'vip', 90000, 'available', 16, 1
+) AS tmp
+WHERE NOT EXISTS (SELECT 1 FROM `tables` LIMIT 1);
+
+-- Default settings
+INSERT INTO settings (setting_key, setting_value) VALUES
+    ('club_name', '99 Billiard Club'),
+    ('club_address', 'Hà Nội'),
+    ('club_phone', '0900 000 000'),
+    ('invoice_footer', 'Cảm ơn quý khách và hẹn gặp lại!'),
+    ('operating_hours_per_day', '14')
+ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
