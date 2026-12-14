@@ -133,3 +133,17 @@ INSERT INTO settings (setting_key, setting_value) VALUES
     ('invoice_footer', 'Cảm ơn quý khách và hẹn gặp lại!'),
     ('operating_hours_per_day', '14')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
+
+-- Sample surcharges (ENUM: 'fixed' | 'percentage')
+INSERT INTO surcharges (name, type, value, active)
+SELECT * FROM (
+    SELECT 'Phụ thu ban đêm (sau 22h)' AS name, 'percentage' AS type, 10 AS value, 1 AS active
+    UNION ALL SELECT 'Phụ thu ngày lễ', 'percentage', 15, 1
+    UNION ALL SELECT 'Thuê cơ VIP', 'fixed', 20000, 1
+) AS tmp
+WHERE NOT EXISTS (SELECT 1 FROM surcharges LIMIT 1);
+
+-- Default combo configs
+INSERT INTO settings (setting_key, setting_value) VALUES
+    ('combo_configs', '[{"id":1,"name":"Combo 2 Giờ","hours":2,"prices":{"standard":110000,"vip":165000}},{"id":2,"name":"Combo 3 Giờ","hours":3,"prices":{"standard":160000,"vip":240000}}]')
+ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);

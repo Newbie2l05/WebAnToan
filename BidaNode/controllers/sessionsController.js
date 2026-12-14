@@ -149,6 +149,11 @@ async function cancelSession(req, res) {
         [id]
       );
 
+      await connection.execute(
+        "UPDATE table_order_requests SET status = 'rejected', reviewed_at = NOW(), reviewed_by = ? WHERE session_id = ? AND status = 'pending'",
+        [req.user.id, id]
+      );
+
       const [orders] = await connection.execute('SELECT id FROM orders WHERE session_id = ?', [id]);
       for (const order of orders) {
         await inventoryService.restockOrder(

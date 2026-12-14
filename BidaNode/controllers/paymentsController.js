@@ -152,6 +152,11 @@ async function createPayment(req, res) {
         [Number(session_id)]
       );
 
+      await connection.execute(
+        "UPDATE table_order_requests SET status = 'rejected', reviewed_at = NOW(), reviewed_by = ? WHERE session_id = ? AND status = 'pending'",
+        [req.user.id, Number(session_id)]
+      );
+
       // Tính phụ thu
       let surchargeAmount = 0;
       if (Array.isArray(surcharge_ids) && surcharge_ids.length > 0) {

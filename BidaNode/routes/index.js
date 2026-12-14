@@ -221,6 +221,10 @@ router.post('/security/2fa/enable', requireAdmin, securityController.enable2FA);
 router.post('/security/2fa/disable', requireAdmin, securityController.disable2FA);
 router.post('/security/change-password', requireAdmin, securityController.changePassword);
 router.put('/security/access-review/:userId/toggle', requireAdmin, securityController.toggleUserAccess);
+router.put('/security/access-review/:userId/role', requireAdmin, securityController.updateUserRole);
+router.post('/security/access-review/:userId/2fa/setup', requireAdmin, securityController.setupUser2FA);
+router.post('/security/access-review/:userId/2fa/enable', requireAdmin, securityController.enableUser2FA);
+router.post('/security/access-review/:userId/2fa/disable', requireAdmin, securityController.disableUser2FA);
 
 router.post('/security/dependency-audit', requireAdmin, securityController.runDependencyAudit);
 router.post('/security/incidents', requireAdmin, securityController.createIncident);

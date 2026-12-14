@@ -186,23 +186,37 @@
             const reviewBody = document.getElementById('secAccessReviewBody');
             if (reviewBody) {
                 const users = data.accessReview || [];
-                reviewBody.innerHTML = users.map((u) => `
+                const currentUsername = data.adminSecurity?.username;
+                reviewBody.innerHTML = users.map((u) => {
+                    const isSelf = u.username === currentUsername;
+                    return `
                     <tr>
                         <td><strong>${esc(u.username)}</strong><br><small style="color:var(--text-muted)">${esc(u.full_name)}</small></td>
-                        <td><span class="badge ${u.role === 'admin' ? 'bg-primary' : 'bg-secondary'}">${esc(u.role)}</span></td>
+                        <td>
+                            <select class="form-select form-select-sm" style="min-width:105px" ${isSelf ? 'disabled title="Không thể tự đổi quyền của chính mình"' : `onchange="secChangeUserRole(${u.id}, '${esc(u.username)}', this.value)"`}>
+                                <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>staff</option>
+                                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+                            </select>
+                        </td>
                         <td>${u.active ? '<span class="badge bg-success">Hoạt động</span>' : '<span class="badge bg-danger">Đã khóa</span>'}</td>
-                        <td>${u.totpEnabled ? '<span class="badge bg-success">Bật</span>' : '<span class="badge bg-secondary">Tắt</span>'}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1 flex-wrap">
+                                ${u.totpEnabled
+                                    ? `<span class="badge bg-success">Bật</span>${isSelf ? '' : `<button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size:11px" onclick="secDisableUser2FA(${u.id}, '${esc(u.username)}')">Tắt</button>`}`
+                                    : `<span class="badge bg-secondary">Tắt</span>${isSelf ? '' : `<button class="btn btn-sm btn-outline-info py-0 px-1" style="font-size:11px" onclick="secOpenUser2FAModal(${u.id}, '${esc(u.username)}')">Cấp 2FA</button>`}`}
+                            </div>
+                        </td>
                         <td style="font-size:12px">${u.lastLoginAt ? `${esc(fmtTime(u.lastLoginAt))}<br><code>${esc(u.lastLoginIp || '')}</code>` : 'Chưa đăng nhập'}</td>
                         <td>${u.passwordExpired ? '<span class="badge bg-warning text-dark">Cần đổi</span>' : `<span class="badge bg-success">Còn ${u.passwordDaysRemaining}d</span>`}</td>
                         <td>
-                            ${u.role === 'admin'
-                                ? '<span style="font-size:12px;color:var(--text-muted)">Quản trị</span>'
+                            ${isSelf
+                                ? '<span style="font-size:12px;color:var(--text-muted)">Đang đăng nhập</span>'
                                 : `<button class="btn btn-sm ${u.active ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="secToggleUserAccess(${u.id})">
                                        ${u.active ? 'Thu hồi quyền' : 'Cấp lại quyền'}
                                    </button>`}
                         </td>
-                    </tr>
-                `).join('');
+                    </tr>`;
+                }).join('');
             }
 
             // 4. Audit Logs (Tab 4)
@@ -530,6 +544,79 @@
         }
     }
 
+    async function changeUserRole(userId, username, newRole) {
+        if (!confirm(`Đổi vai trò của "${username}" sang "${newRole.toUpperCase()}"?`)) {
+            await loadSecurityOverview();
+            return;
+        }
+        try {
+            const res = await apiCall(`/api/security/access-review/${userId}/role`, {
+                method: 'PUT',
+                body: JSON.stringify({ role: newRole }),
+            });
+            notify(res.message, 'success');
+            await loadSecurityOverview();
+        } catch (err) {
+            notify(err.message || 'Lỗi đổi vai trò', 'danger');
+            await loadSecurityOverview();
+        }
+    }
+
+    async function openUser2FAModal(userId, username) {
+        try {
+            const res = await apiCall(`/api/security/access-review/${userId}/2fa/setup`, { method: 'POST' });
+            document.getElementById('user2faTargetId').value = userId;
+            document.getElementById('user2faTargetName').textContent = username;
+            document.getElementById('user2faSecretKey').textContent = res.secret;
+            document.getElementById('user2faVerifyCode').value = '';
+
+            const qrCanvas = document.getElementById('user2faQrCanvas');
+            qrCanvas.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrCanvas, { text: res.otpauthUrl, width: 190, height: 190 });
+            }
+
+            const modalEl = document.getElementById('user2faModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        } catch (err) {
+            notify(err.message || 'Lỗi tạo mã QR 2FA cho nhân viên', 'danger');
+        }
+    }
+
+    async function confirmUser2FA() {
+        const userId = document.getElementById('user2faTargetId')?.value;
+        const code = document.getElementById('user2faVerifyCode')?.value.trim();
+        if (!code) return notify('Vui lòng nhập mã 6 chữ số từ Google Authenticator', 'warning');
+
+        try {
+            const res = await apiCall(`/api/security/access-review/${userId}/2fa/enable`, {
+                method: 'POST',
+                body: JSON.stringify({ code }),
+            });
+            const modalEl = document.getElementById('user2faModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+            notify(res.message, 'success');
+            await loadSecurityOverview();
+        } catch (err) {
+            notify(err.message || 'Kích hoạt 2FA thất bại', 'danger');
+        }
+    }
+
+    async function disableUser2FA(userId, username) {
+        if (!confirm(`Tắt xác thực 2 lớp (2FA) cho tài khoản "${username}"?`)) return;
+        try {
+            const res = await apiCall(`/api/security/access-review/${userId}/2fa/disable`, { method: 'POST' });
+            notify(res.message, 'success');
+            await loadSecurityOverview();
+        } catch (err) {
+            notify(err.message || 'Tắt 2FA thất bại', 'danger');
+        }
+    }
+
     async function saveAutoBackup() {
         const enabled = Boolean(document.getElementById('secAutoBackupEnabled')?.checked);
         const intervalHours = Number(document.getElementById('secAutoBackupHours')?.value || 24);
@@ -671,6 +758,10 @@
     window.secDisable2FA = disable2FA;
     window.secChangeAdminPassword = changeAdminPassword;
     window.secToggleUserAccess = toggleUserAccess;
+    window.secChangeUserRole = changeUserRole;
+    window.secOpenUser2FAModal = openUser2FAModal;
+    window.secConfirmUser2FA = confirmUser2FA;
+    window.secDisableUser2FA = disableUser2FA;
     window.secSaveAutoBackup = saveAutoBackup;
     window.secVerifyAllBackups = verifyAllBackups;
     window.secCreateBackup = createBackup;

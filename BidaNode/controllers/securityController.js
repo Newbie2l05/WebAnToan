@@ -527,6 +527,129 @@ async function toggleUserAccess(req, res) {
   }
 }
 
+// PUT /api/security/access-review/:userId/role - Đổi vai trò user (staff <-> admin)
+async function updateUserRole(req, res) {
+  try {
+    const userId = Number(req.params.userId);
+    const nextRole = String(req.body?.role || '').trim().toLowerCase();
+
+    if (!['admin', 'staff'].includes(nextRole)) {
+      return res.status(400).json({ error: 'Vai trò không hợp lệ (chỉ chấp nhận admin hoặc staff)' });
+    }
+    if (userId === req.user.id) {
+      return res.status(400).json({ error: 'Không thể tự thay đổi vai trò của tài khoản đang đăng nhập' });
+    }
+
+    const user = await db.queryOne('SELECT id, username, role FROM users WHERE id = ? LIMIT 1', [userId]);
+    if (!user) {
+      return res.status(404).json({ error: 'Không tìm thấy tài khoản' });
+    }
+
+    await db.execute(
+      'UPDATE users SET role = ?, token_valid_after = NOW() WHERE id = ?',
+      [nextRole, userId]
+    );
+
+    await securityService.logAudit({
+      req,
+      action: 'USER_ROLE_CHANGED',
+      target: user.username,
+      details: { from: user.role, to: nextRole },
+    });
+
+    return res.status(200).json({
+      message: `Đã chuyển ${user.username} sang quyền ${nextRole.toUpperCase()} (tài khoản cần đăng nhập lại để áp dụng quyền mới).`,
+    });
+  } catch (err) {
+    console.error('[SecurityController.updateUserRole]', err);
+    return res.status(500).json({ error: 'Lỗi cập nhật vai trò' });
+  }
+}
+
+// POST /api/security/access-review/:userId/2fa/setup - Admin tạo mã QR 2FA cho nhân viên/tài khoản khác
+async function setupUser2FA(req, res) {
+  try {
+    const userId = Number(req.params.userId);
+    const user = await db.queryOne('SELECT id, username FROM users WHERE id = ? LIMIT 1', [userId]);
+    if (!user) {
+      return res.status(404).json({ error: 'Không tìm thấy tài khoản' });
+    }
+
+    const secret = totpService.generateSecret();
+    const otpauthUrl = totpService.buildOtpAuthUrl(user.username, secret, '99BilliardClub');
+
+    await db.execute('UPDATE users SET totp_secret = ? WHERE id = ?', [secret, userId]);
+
+    return res.status(200).json({
+      userId: user.id,
+      username: user.username,
+      secret,
+      otpauthUrl,
+      message: `Hãy cho ${user.username} quét mã QR bằng Google Authenticator rồi nhập mã 6 số để kích hoạt.`,
+    });
+  } catch (err) {
+    console.error('[SecurityController.setupUser2FA]', err);
+    return res.status(500).json({ error: 'Lỗi khởi tạo 2FA cho tài khoản' });
+  }
+}
+
+// POST /api/security/access-review/:userId/2fa/enable - Xác nhận mã 6 số bật 2FA cho tài khoản
+async function enableUser2FA(req, res) {
+  try {
+    const userId = Number(req.params.userId);
+    const { code } = req.body || {};
+    const user = await db.queryOne(
+      'SELECT id, username, totp_secret FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+
+    if (!user || !user.totp_secret) {
+      return res.status(400).json({ error: 'Vui lòng tạo mã QR 2FA cho tài khoản này trước' });
+    }
+
+    if (!totpService.verifyToken(user.totp_secret, code)) {
+      return res.status(400).json({ error: 'Mã xác thực 6 chữ số không đúng hoặc đã hết hạn' });
+    }
+
+    await db.execute('UPDATE users SET totp_enabled = 1 WHERE id = ?', [userId]);
+
+    await securityService.logAudit({
+      req,
+      action: 'USER_2FA_ENABLED',
+      target: user.username,
+    });
+
+    return res.status(200).json({ message: `Đã kích hoạt 2FA thành công cho tài khoản ${user.username}!` });
+  } catch (err) {
+    console.error('[SecurityController.enableUser2FA]', err);
+    return res.status(500).json({ error: 'Lỗi kích hoạt 2FA cho tài khoản' });
+  }
+}
+
+// POST /api/security/access-review/:userId/2fa/disable - Admin tắt 2FA cho tài khoản khác (khi đổi/mất máy)
+async function disableUser2FA(req, res) {
+  try {
+    const userId = Number(req.params.userId);
+    const user = await db.queryOne('SELECT id, username FROM users WHERE id = ? LIMIT 1', [userId]);
+    if (!user) {
+      return res.status(404).json({ error: 'Không tìm thấy tài khoản' });
+    }
+
+    await db.execute('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', [userId]);
+
+    await securityService.logAudit({
+      req,
+      action: 'USER_2FA_DISABLED',
+      target: user.username,
+    });
+
+    return res.status(200).json({ message: `Đã tắt 2FA cho tài khoản ${user.username}` });
+  } catch (err) {
+    console.error('[SecurityController.disableUser2FA]', err);
+    return res.status(500).json({ error: 'Lỗi tắt 2FA cho tài khoản' });
+  }
+}
+
 // POST /api/security/dependency-audit - Quét lỗ hổng thư viện (npm audit - Ảnh 10)
 async function runDependencyAudit(req, res) {
   try {
@@ -728,6 +851,10 @@ module.exports = {
   disable2FA,
   changePassword,
   toggleUserAccess,
+  updateUserRole,
+  setupUser2FA,
+  enableUser2FA,
+  disableUser2FA,
   runDependencyAudit,
   createIncident,
   updateIncident,
