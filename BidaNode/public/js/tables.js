@@ -47,14 +47,18 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 180);
         };
 
+        let orderReloadTimer = null;
         s.on('table-updated', () => scheduleTableReload(true));
         s.on('order-updated', (data) => {
             scheduleTableReload(false);
-            refreshPendingQrSummary(true);
-            if (currentSession && data && data.session_id == currentSession.id) {
-                loadOrderForSession(currentSession.id);
-                loadPendingQrRequests(currentSession.id);
-            }
+            clearTimeout(orderReloadTimer);
+            orderReloadTimer = setTimeout(() => {
+                refreshPendingQrSummary(true);
+                if (currentSession && data && data.session_id == currentSession.id) {
+                    loadOrderForSession(currentSession.id);
+                    loadPendingQrRequests(currentSession.id);
+                }
+            }, 250);
         });
     }
 

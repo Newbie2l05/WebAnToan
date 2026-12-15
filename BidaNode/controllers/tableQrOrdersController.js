@@ -86,36 +86,32 @@ const MENU_LISTING_SQL = `
   SELECT
     mi.*,
     mc.name AS category_name,
-    COUNT(mii.id) AS recipe_count,
-    CASE WHEN COUNT(mii.id) > 0 THEN 1 ELSE 0 END AS has_inventory_recipe,
-    MIN(
-      CASE
-        WHEN mii.quantity_required IS NULL OR mii.quantity_required <= 0 THEN NULL
-        ELSE FLOOR(ii.current_stock / mii.quantity_required)
-      END
-    ) AS available_stock_estimate,
+    COALESCE(inv.recipe_count, 0) AS recipe_count,
+    CASE WHEN COALESCE(inv.recipe_count, 0) > 0 THEN 1 ELSE 0 END AS has_inventory_recipe,
+    inv.available_stock_estimate,
     CASE
-      WHEN COUNT(mii.id) = 0 THEN 'none'
-      WHEN MIN(
-        CASE
-          WHEN mii.quantity_required IS NULL OR mii.quantity_required <= 0 THEN NULL
-          ELSE FLOOR(ii.current_stock / mii.quantity_required)
-        END
-      ) <= 0 THEN 'out'
-      WHEN MIN(
-        CASE
-          WHEN mii.quantity_required IS NULL OR mii.quantity_required <= 0 THEN NULL
-          ELSE FLOOR(ii.current_stock / mii.quantity_required)
-        END
-      ) <= 5 THEN 'low'
+      WHEN COALESCE(inv.recipe_count, 0) = 0 THEN 'none'
+      WHEN inv.available_stock_estimate <= 0 THEN 'out'
+      WHEN inv.available_stock_estimate <= 5 THEN 'low'
       ELSE 'ok'
     END AS inventory_status
   FROM menu_items mi
   JOIN menu_categories mc ON mi.category_id = mc.id
-  LEFT JOIN menu_item_inventory mii ON mi.id = mii.menu_item_id
-  LEFT JOIN inventory_items ii ON ii.id = mii.inventory_item_id
+  LEFT JOIN (
+    SELECT
+      mii.menu_item_id,
+      COUNT(mii.id) AS recipe_count,
+      MIN(
+        CASE
+          WHEN mii.quantity_required IS NULL OR mii.quantity_required <= 0 THEN NULL
+          ELSE FLOOR(ii.current_stock / mii.quantity_required)
+        END
+      ) AS available_stock_estimate
+    FROM menu_item_inventory mii
+    LEFT JOIN inventory_items ii ON ii.id = mii.inventory_item_id
+    GROUP BY mii.menu_item_id
+  ) inv ON inv.menu_item_id = mi.id
   WHERE mi.active = 1
-  GROUP BY mi.id
   ORDER BY mi.category_id, mi.name
 `;
 

@@ -114,6 +114,7 @@ const activeConnectionsByIp = new Map();
 const burstTrackerByIp = new Map();
 const MAX_CONCURRENT_PER_IP = Number(process.env.DDOS_MAX_CONCURRENT) || 20;
 const MAX_BURST_PER_10S = Number(process.env.DDOS_MAX_BURST_10S) || 60;
+const MAX_AUTH_BURST_PER_10S = Number(process.env.DDOS_MAX_AUTH_BURST_10S) || 180;
 
 /**
  * Làm sạch đầu vào (Input Sanitization): loại bỏ null byte và chặn Prototype Pollution
@@ -193,7 +194,8 @@ async function ddosProtection(req, res, next) {
 
   // 2. Phát hiện Burst Flood (nhiều request dồn dập trong 10 giây)
   const now = Date.now();
-  const threshold = MAX_BURST_PER_10S;
+  const hasBearerAuth = typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ');
+  const threshold = hasBearerAuth ? MAX_AUTH_BURST_PER_10S : MAX_BURST_PER_10S;
   const recent = (burstTrackerByIp.get(ip) || []).filter((ts) => now - ts < 10000);
   recent.push(now);
   burstTrackerByIp.set(ip, recent);

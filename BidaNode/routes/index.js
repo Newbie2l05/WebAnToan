@@ -19,7 +19,6 @@ const inventoryController = require('../controllers/inventoryController');
 const paymentsController = require('../controllers/paymentsController');
 const customersController = require('../controllers/customersController');
 const uploadController = require('../controllers/uploadController');
-const chatbotController = require('../controllers/chatbotController');
 const securityController = require('../controllers/securityController');
 
 const router = express.Router();
@@ -198,14 +197,6 @@ router.get('/staff-users', requireAdmin, usersController.getStaffUsers);
 router.post('/staff-users', requireAdmin, usersController.createStaffUser);
 router.put('/staff-users/:id', requireAdmin, usersController.updateStaffUser);
 router.delete('/staff-users/:id', requireAdmin, usersController.deleteStaffUser);
-
-// Chatbot
-router.get('/check-availability', chatbotController.checkAvailability);
-router.post('/book-table', chatbotController.bookTable);
-router.get('/chatbot/prices', chatbotController.getPrices);
-router.get('/chatbot/status', chatbotController.getStatus);
-router.get('/chatbot/revenue', chatbotController.getRevenue);
-router.get('/chatbot/menu', chatbotController.getMenu);
 
 // ==================== SECURITY, IDS/IPS, 2FA & BACKUP (ADMIN) ====================
 router.get('/security/overview', requireAdmin, securityController.getOverview);
