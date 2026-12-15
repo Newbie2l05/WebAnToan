@@ -1821,7 +1821,8 @@ function buildTableQrUrl() {
         : hostname;
     const protocol = window.location.protocol || 'http:';
     const port = window.location.port ? `:${window.location.port}` : '';
-    return `${protocol}//${resolvedHost}${port}/table/${currentTable.id}`;
+    const tokenQuery = currentTable.qr_token ? `?token=${encodeURIComponent(currentTable.qr_token)}` : '';
+    return `${protocol}//${resolvedHost}${port}/table/${currentTable.id}${tokenQuery}`;
 }
 
 function openTableQrModal() {
@@ -2007,3 +2008,8 @@ document.getElementById('tableModal')?.addEventListener('hidden.bs.modal', () =>
     updateTableModalHeaderActions('available');
 });
 
+
+function openTableDisplayScreen() {
+    if (!currentTable?.id) return;
+    window.open(`/display/table/${currentTable.id}`, '_blank');
+}

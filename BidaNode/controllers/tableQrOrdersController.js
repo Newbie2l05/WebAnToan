@@ -1,7 +1,85 @@
 const os = require('os');
+const crypto = require('crypto');
 const db = require('../config/db');
 const inventoryService = require('../services/inventoryService');
 const realtime = require('../services/realtimeService');
+const securityService = require('../services/securityService');
+
+async function ensureSessionQrToken(session) {
+  if (!session) return null;
+  if (session.qr_token) return session.qr_token;
+  const newToken = crypto.randomBytes(16).toString('hex');
+  await db.execute('UPDATE sessions SET qr_token = ? WHERE id = ?', [newToken, session.id]);
+  session.qr_token = newToken;
+  return newToken;
+}
+
+function isValidQrToken(expected, provided) {
+  const a = String(expected || '').trim();
+  const b = String(provided || '').trim();
+  if (!a || !b || a.length !== b.length) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  } catch {
+    return false;
+  }
+}
+
+// GET /api/public/tables/:tableId/display - API cho Màn hình phụ tại bàn (tự cập nhật QR động theo từng phiên)
+async function getTableDisplayStatus(req, res) {
+  try {
+    const tableId = Number(req.params.tableId);
+    const table = await db.queryOne('SELECT * FROM `tables` WHERE id = ? AND active = 1', [
+      tableId,
+    ]);
+    if (!table) {
+      return res.status(404).json({ error: 'Bàn không tồn tại' });
+    }
+
+    const [session, settingRows] = await Promise.all([
+      db.queryOne(
+        `SELECT id, table_id, start_time, combo_name, combo_hours, qr_token
+         FROM sessions
+         WHERE table_id = ? AND status = 'active'
+         ORDER BY id DESC
+         LIMIT 1`,
+        [tableId]
+      ),
+      db.query('SELECT setting_key, setting_value FROM settings'),
+    ]);
+
+    const settings = {};
+    for (const s of settingRows) {
+      settings[s.setting_key] = s.setting_value;
+    }
+
+    const isPlaying = Boolean(session && String(table.status).toLowerCase() === 'playing');
+    const qrToken = isPlaying ? await ensureSessionQrToken(session) : null;
+
+    return res.status(200).json({
+      club_name: settings.club_name || '99 Billiard Club',
+      table: {
+        id: table.id,
+        name: table.name,
+        type: table.type,
+        status: table.status,
+        price_per_hour: Number(table.price_per_hour || 0),
+      },
+      session: isPlaying
+        ? {
+            id: session.id,
+            start_time: session.start_time,
+            combo_name: session.combo_name,
+            combo_hours: session.combo_hours,
+            qr_token: qrToken,
+          }
+        : null,
+    });
+  } catch (err) {
+    console.error('[TableQrOrdersController.getTableDisplayStatus]', err);
+    return res.status(500).json({ error: 'Lỗi tải màn hình phụ bàn' });
+  }
+}
 
 // SQL dùng chung để lấy menu kèm trạng thái tồn kho (ok / low / out / none)
 const MENU_LISTING_SQL = `
@@ -72,7 +150,18 @@ async function getTableOrderPage(req, res) {
       settings[s.setting_key] = s.setting_value;
     }
 
-    const canOrder = Boolean(session && String(table.status).toLowerCase() === 'playing');
+    const isTablePlaying = Boolean(session && String(table.status).toLowerCase() === 'playing');
+    const expectedToken = isTablePlaying ? await ensureSessionQrToken(session) : null;
+    const providedToken = String(req.query.token || '').trim();
+    const tokenValid = isTablePlaying && isValidQrToken(expectedToken, providedToken);
+    const canOrder = isTablePlaying && tokenValid;
+
+    let reason = null;
+    if (!isTablePlaying) {
+      reason = 'Bàn này chưa mở phiên chơi nên chưa thể gọi món.';
+    } else if (!tokenValid) {
+      reason = 'Mã QR này đã hết hiệu lực hoặc không thuộc phiên chơi hiện tại. Vui lòng quét mã QR mới trên màn hình tại bàn!';
+    }
     const menu = categories.map((cat) => ({
       id: cat.id,
       name: cat.name,
@@ -96,7 +185,7 @@ async function getTableOrderPage(req, res) {
           }
         : null,
       can_order: canOrder,
-      reason: canOrder ? null : 'Bàn này chưa mở phiên chơi nên chưa thể gọi món.',
+      reason,
       menu,
       settings: {
         club_name: settings.club_name || 'Billiard Club',
@@ -166,6 +255,23 @@ async function createTableOrderRequest(req, res) {
       if (!session || String(table.status).toLowerCase() !== 'playing') {
         const err = new Error('Bàn chưa active, chưa thể gửi order');
         err.status = 400;
+        throw err;
+      }
+
+      const expectedToken = session.qr_token;
+      const providedToken = String(req.body?.qr_token || req.query?.token || '').trim();
+      if (expectedToken && !isValidQrToken(expectedToken, providedToken)) {
+        await securityService.logSecurityEvent({
+          ip: securityService.getClientIp(req),
+          method: 'POST',
+          path: req.originalUrl,
+          attackType: 'INVALID_QR_TOKEN',
+          payload: `Bàn #${tableId} phiên #${session.id}: token QR không hợp lệ hoặc đã hết hạn`,
+          action: 'BLOCKED',
+          userAgent,
+        });
+        const err = new Error('Mã QR đã hết hiệu lực hoặc không thuộc phiên chơi hiện tại. Vui lòng quét lại mã QR mới trên màn hình bàn!');
+        err.status = 403;
         throw err;
       }
       sessionId = session.id;
@@ -490,6 +596,7 @@ async function rejectRequest(req, res) {
 
 module.exports = {
   MENU_LISTING_SQL,
+  getTableDisplayStatus,
   getTableOrderPage,
   createTableOrderRequest,
   getPendingBySession,

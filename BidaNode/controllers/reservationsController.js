@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const db = require('../config/db');
 const realtime = require('../services/realtimeService');
 
@@ -137,9 +138,10 @@ async function startReservation(req, res) {
 
       tableId = reservation.table_id;
       await connection.execute("UPDATE reservations SET status = 'completed' WHERE id = ?", [id]);
+      const qrToken = crypto.randomBytes(16).toString('hex');
       await connection.execute(
-        'INSERT INTO sessions (table_id, start_time, created_by) VALUES (?, ?, ?)',
-        [tableId, new Date(), req.user.id]
+        'INSERT INTO sessions (table_id, start_time, created_by, qr_token) VALUES (?, ?, ?, ?)',
+        [tableId, new Date(), req.user.id, qrToken]
       );
       await connection.execute("UPDATE `tables` SET status = 'playing' WHERE id = ?", [tableId]);
     });

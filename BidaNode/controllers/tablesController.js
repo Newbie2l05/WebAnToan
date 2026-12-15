@@ -8,7 +8,7 @@ async function getTables(req, res) {
       db.query('SELECT * FROM `tables` WHERE active = 1 ORDER BY position_order, id'),
       db.query(`
         SELECT id, table_id, start_time, status, combo_id, combo_name, combo_hours,
-               combo_price, combo_gift_type, combo_gift_name
+               combo_price, combo_gift_type, combo_gift_name, qr_token
         FROM sessions
         WHERE status = 'active'
       `),
@@ -56,6 +56,7 @@ async function getTables(req, res) {
         combo_price: s ? s.combo_price : null,
         combo_gift_type: s ? s.combo_gift_type : null,
         combo_gift_name: s ? s.combo_gift_name : null,
+        qr_token: s ? s.qr_token : null,
         active_order_summary: o ? o.active_order_summary : null,
         active_order_count: o ? Number(o.active_order_count || 0) : 0,
         reservation_id: r ? r.reservation_id : null,

@@ -178,6 +178,16 @@ async function initSecurityTables() {
     }
   }
 
+  // Bổ sung cột qr_token vào bảng sessions để mỗi phiên chơi có 1 mã QR động riêng biệt
+  const qrColExists = await db.queryOne(
+    `SELECT COUNT(*) AS cnt
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sessions' AND COLUMN_NAME = 'qr_token'`
+  );
+  if (!qrColExists || Number(qrColExists.cnt) === 0) {
+    await db.execute('ALTER TABLE sessions ADD COLUMN qr_token VARCHAR(64) NULL');
+  }
+
   // Nạp chế độ IDS/IPS đã lưu (nếu bảng settings tồn tại)
   try {
     const setting = await db.queryOne(

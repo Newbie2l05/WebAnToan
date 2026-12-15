@@ -1,4 +1,5 @@
 let qrTableId = null;
+let qrSessionToken = '';
 let qrOrderData = null;
 let qrCart = new Map();
 let qrSubmitting = false;
@@ -6,6 +7,7 @@ let qrClientCooldownUntil = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
     qrTableId = Number(window.location.pathname.split('/').filter(Boolean).pop() || 0);
+    qrSessionToken = new URLSearchParams(window.location.search).get('token') || '';
     if (!qrTableId) {
         renderQrHeroError('Không xác định được bàn để gọi món.');
         return;
@@ -39,7 +41,8 @@ async function publicApiCall(url, options = {}) {
 
 async function loadQrOrderPage() {
     try {
-        qrOrderData = await publicApiCall(`/api/public/tables/${qrTableId}/order`);
+        const tokenParam = qrSessionToken ? `?token=${encodeURIComponent(qrSessionToken)}` : '';
+        qrOrderData = await publicApiCall(`/api/public/tables/${qrTableId}/order${tokenParam}`);
         renderQrHero();
         renderQrMenu();
         renderQrCart();
@@ -276,6 +279,7 @@ async function submitQrOrder() {
         await publicApiCall(`/api/public/tables/${qrTableId}/order-requests`, {
             method: 'POST',
             body: JSON.stringify({
+                qr_token: qrSessionToken,
                 note: document.getElementById('qrOrderNote').value.trim(),
                 items: Array.from(qrCart.values()).map(item => ({
                     menu_item_id: item.id,

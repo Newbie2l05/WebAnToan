@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const db = require('../config/db');
 const pricingService = require('../services/pricingService');
 const inventoryService = require('../services/inventoryService');
@@ -55,11 +56,12 @@ async function startSession(req, res) {
     }
 
     const now = new Date();
+    const qrToken = crypto.randomBytes(16).toString('hex');
     const insertResult = await db.execute(
       `INSERT INTO sessions (
           table_id, start_time, combo_id, combo_name, combo_hours, combo_price,
-          combo_gift_type, combo_gift_item_id, combo_gift_name, created_by
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          combo_gift_type, combo_gift_item_id, combo_gift_name, created_by, qr_token
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         Number(table_id),
         now,
@@ -71,6 +73,7 @@ async function startSession(req, res) {
         combo_gift_item_id ? Number(combo_gift_item_id) : null,
         combo_gift_name || null,
         req.user.id,
+        qrToken,
       ]
     );
 

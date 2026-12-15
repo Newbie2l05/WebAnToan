@@ -80,7 +80,8 @@ const requireAdmin = requireRole('admin');
 router.get('/health', healthController.getHealth);
 router.post('/login', loginRateLimiter, authController.login);
 
-// QR Order công khai cho khách quét mã tại bàn
+// QR Order công khai & Màn hình phụ hiển thị QR động theo từng phiên tại bàn
+router.get('/public/tables/:tableId/display', tableQrOrdersController.getTableDisplayStatus);
 router.get('/public/tables/:tableId/order', tableQrOrdersController.getTableOrderPage);
 router.post('/public/tables/:tableId/order-requests', publicQrRateLimiter, tableQrOrdersController.createTableOrderRequest);
 

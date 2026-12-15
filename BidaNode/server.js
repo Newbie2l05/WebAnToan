@@ -67,7 +67,7 @@ app.use(
         scriptSrcAttr: ["'unsafe-inline'"], // Giữ tương thích với onclick trong HTML hiện có
         styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.gstatic.com', 'data:'],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https://img.vietqr.io'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://img.vietqr.io', 'https://images.unsplash.com'],
         connectSrc: ["'self'", 'ws:', 'wss:', 'https://cdn.jsdelivr.net'],
         frameAncestors: ["'none'"],
         objectSrc: ["'none'"],
@@ -144,6 +144,10 @@ app.get('/health', (req, res) => {
 
 app.get('/table/:tableId', (req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'table-order.html'));
+});
+
+app.get('/display/table/:tableId', (req, res) => {
+  res.sendFile(path.join(FRONTEND_DIR, 'table-display.html'));
 });
 
 // API Routes
